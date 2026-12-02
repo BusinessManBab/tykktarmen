@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tykktarmen</title>
+<meta name="description" content="Hvor tykktarmen ligger, hvordan den er bygd opp, hva som skjer med maten – og en interaktiv illustrasjon til presentasjon.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fbf7f2; --surface:#ffffff; --surface-2:#f3ece3; --ink:#2a2420; --ink-2:#5f554d; --line:#e4d9cc;
+  --accent:#c8553d; --accent-ink:#ffffff;
+  --body-fill:#f6e6d8; --body-stroke:#d9bfa8;
+  --liver:#b9876a; --stomach:#e9b7a3; --small:#f0c9c0; --small-stroke:#d9a497;
+  --c-caecum:#e09a4f; --c-asc:#d9744f; --c-trans:#c8553d; --c-desc:#b3456b; --c-sig:#8a58b0; --c-rect:#5a67b3; --c-anus:#3f4a8f;
+  --label:#2a2420; --halo:#f6e6d8;
+  --serosa:#e8d3c0; --long:#c86b55; --circ:#d98a72; --sub:#f2d7c6; --muc:#e9a2a6; --lumen:#fff6ea;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1b1715; --surface:#241f1c; --surface-2:#2e2723; --ink:#f3ebe3; --ink-2:#bcafa3; --line:#3d342e;
+    --accent:#ec7a5f; --accent-ink:#1b1715;
+    --body-fill:#2f2622; --body-stroke:#5a4a40;
+    --liver:#8a5f49; --stomach:#a5715f; --small:#6b4a45; --small-stroke:#8a625b;
+    --label:#f3ebe3; --halo:#2f2622;
+    --serosa:#5a4a40; --long:#b45a46; --circ:#c8775f; --sub:#6b5146; --muc:#b9767b; --lumen:#3a302a;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1b1715; --surface:#241f1c; --surface-2:#2e2723; --ink:#f3ebe3; --ink-2:#bcafa3; --line:#3d342e;
+  --accent:#ec7a5f; --accent-ink:#1b1715;
+  --body-fill:#2f2622; --body-stroke:#5a4a40;
+  --liver:#8a5f49; --stomach:#a5715f; --small:#6b4a45; --small-stroke:#8a625b;
+  --label:#f3ebe3; --halo:#2f2622;
+  --serosa:#5a4a40; --long:#b45a46; --circ:#c8775f; --sub:#6b5146; --muc:#b9767b; --lumen:#3a302a;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.15;margin:0 0 .5em}
+h1{font-size:clamp(2.4rem,7vw,4.2rem)}
+h2{font-size:clamp(1.6rem,4vw,2.2rem);margin-top:0}
+h3{font-size:1.2rem}
+p{margin:0 0 1em}
+a{color:var(--accent)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+header.hero{padding:56px 0 24px}
+.kicker{color:var(--accent);font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:.8rem;margin-bottom:.4em}
+.lede{font-size:1.15rem;color:var(--ink-2);max-width:60ch}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+nav.toc a{text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);padding:6px 12px;border-radius:999px;font-size:.9rem}
+nav.toc a:hover{border-color:var(--accent)}
+section{padding:40px 0;border-top:1px solid var(--line)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+@media (max-width:820px){.grid2{grid-template-columns:1fr}}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:20px 0}
+.fact{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.fact b{display:block;font-family:Fraunces,Georgia,serif;font-size:1.6rem;color:var(--accent)}
+.fact span{font-size:.9rem;color:var(--ink-2)}
+
+/* ---------- Illustrasjon ---------- */
+#figur{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px}
+#figur:fullscreen{border-radius:0;padding:24px;height:100vh;overflow:auto;align-content:center}
+#figur:fullscreen svg.body{max-height:88vh}
+@media (max-width:820px){#figur{grid-template-columns:1fr}}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;grid-column:1/-1}
+button{font:inherit;font-size:.9rem;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);padding:8px 12px}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+button[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:1px}
+svg.body{width:100%;height:auto;display:block;max-height:78vh}
+svg text{font-family:Inter,system-ui,sans-serif}
+.lbl{font-size:13px;fill:var(--label);font-weight:600;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;cursor:pointer}
+.lbl-in{font-size:11px;fill:var(--ink-2);font-weight:500;paint-order:stroke;stroke:var(--halo);stroke-width:3px;pointer-events:none}
+.lead{stroke:var(--ink-2);stroke-width:1;fill:none;opacity:.7}
+.seg{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:26;cursor:pointer;transition:opacity .25s, stroke-width .25s}
+.haustra{fill:none;stroke:rgba(0,0,0,.18);stroke-width:26;stroke-dasharray:2 12;pointer-events:none;stroke-linecap:butt}
+.hl-on .seg,.hl-on .ctx{opacity:.25}
+.hl-on .seg.active,.hl-on .ctx.active{opacity:1}
+.seg.active{stroke-width:30}
+.quiz .lbl{fill:transparent;stroke:transparent}
+.quiz .lbl::selection{background:none}
+.quiz .lbl.revealed{fill:var(--label);stroke:var(--bg)}
+.quiz-dot{display:none}
+.quiz .quiz-dot{display:block}
+.info{display:flex;flex-direction:column;gap:14px}
+.info .panel{background:var(--surface-2);border-radius:14px;padding:16px;min-height:150px}
+.info .panel h3{margin-bottom:.2em}
+.info .latin{color:var(--ink-2);font-style:italic;font-size:.9rem;margin-bottom:.6em}
+.meter{background:var(--surface-2);border-radius:14px;padding:14px}
+.meter .bar{height:14px;border-radius:999px;background:var(--line);overflow:hidden;margin:6px 0}
+.meter .fill{height:100%;width:100%;background:linear-gradient(90deg,#5aa0d6,#3b7fc0);border-radius:999px;transition:width .1s linear}
+.meter small{color:var(--ink-2)}
+.parts{display:flex;flex-wrap:wrap;gap:6px}
+.parts button{font-size:.82rem;padding:5px 10px;display:inline-flex;align-items:center;gap:6px}
+.parts i{width:10px;height:10px;border-radius:50%;display:inline-block}
+
+/* ---------- tverrsnitt ---------- */
+svg.xs{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}
+.xs-lbl{font-size:13px;fill:var(--label);font-weight:600}
+.xs-lead{stroke:var(--ink-2);stroke-width:1}
+.layer-list{list-style:none;padding:0;margin:0}
+.layer-list li{padding:10px 0;border-bottom:1px solid var(--line)}
+.layer-list li:last-child{border-bottom:0}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+
+table{width:100%;border-collapse:collapse;background:var(--surface);border-radius:12px;overflow:hidden;border:1px solid var(--line);font-size:.95rem}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--surface-2);font-weight:600}
+tr:last-child td{border-bottom:0}
+.tablewrap{overflow-x:auto}
+
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 18px 48px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:700;font-size:.9rem}
+ol.steps li b{display:block}
+
+.pairs{display:grid;gap:12px}
+.pair{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.pair .arrow{color:var(--accent);font-size:1.4rem;font-weight:700}
+.pair .b{font-weight:600}
+@media (max-width:640px){.pair{grid-template-columns:1fr}.pair .arrow{transform:rotate(90deg);justify-self:start}}
+details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:8px}
+summary{cursor:pointer;font-weight:600}
+footer{padding:32px 0 56px;color:var(--ink-2);font-size:.9rem;border-top:1px solid var(--line)}
+.theme-toggle{position:fixed;top:12px;right:12px;z-index:5}
+</style>
+</head>
+<body>
+<button class="theme-toggle" id="themeBtn" aria-label="Bytt mellom lys og mørk modus">◐</button>
+
+<header class="hero wrap">
+  <div class="kicker">Fordøyelsessystemet</div>
+  <h1>Tykktarmen</h1>
+  <p class="lede">Den siste delen av fordøyelseskanalen. Her blir tyntflytende tarminnhold til avføring: vann og salter tas opp, og milliarder av bakterier bryter ned det kroppen selv ikke klarer å fordøye.</p>
+  <nav class="toc">
+    <a href="#illustrasjon">Illustrasjon</a>
+    <a href="#hvor">Hvor ligger den?</a>
+    <a href="#oppbygning">Oppbygning</a>
+    <a href="#maten">Hva skjer med maten?</a>
+    <a href="#funksjon">Bygning og funksjon</a>
+    <a href="#sporsmal">Spørsmål</a>
+  </nav>
+</header>
+
+<!-- ================= ILLUSTRASJON ================= -->
+<section id="illustrasjon">
+<div class="wrap">
+  <h2>Interaktiv illustrasjon</h2>
+  <p class="lede" style="font-size:1rem">Klikk på en del for å lese om den. Bruk <b>Neste steg</b> for å følge maten gjennom tykktarmen én del om gangen, og <b>Quiz</b> for å skjule navnene så klassen kan gjette. <b>Fullskjerm</b> passer når du presenterer.</p>
+
+  <figure id="figur" style="margin:0">
+    <div class="toolbar">
+      <button class="primary" id="stepBtn">Neste steg ▶</button>
+      <button id="playBtn">Spill av hele turen</button>
+      <button id="resetBtn">Start på nytt</button>
+      <button id="quizBtn" aria-pressed="false">Quiz: skjul navn</button>
+      <button id="fsBtn">Fullskjerm</button>
+    </div>
+
+    <svg class="body" id="bodySvg" viewBox="-90 20 580 480" role="img" aria-labelledby="svgTitle">
+      <title id="svgTitle">Buken sett forfra, med tykktarmen som en ramme rundt tynntarmen</title>
+      <!-- kropp -->
+      <path d="M72 40 C58 150 54 262 74 380 C92 452 140 494 200 498 C260 494 308 452 326 380 C346 262 342 150 328 40 Z" fill="var(--body-fill)" stroke="var(--body-stroke)" stroke-width="2"/>
+      <path d="M78 92 C140 70 260 70 322 92" fill="none" stroke="var(--body-stroke)" stroke-width="2" stroke-dasharray="5 5"/>
+      <text class="lbl-in" x="200" y="64" text-anchor="middle">mellomgulvet</text>
+
+      <!-- lever og magesekk -->
+      <g class="ctx" data-part="lever">
+        <path d="M80 100 C130 86 220 90 252 108 C236 138 176 152 124 160 C96 163 82 140 80 100 Z" fill="var(--liver)"/>
+        <text class="lbl-in" x="140" y="128">Lever</text>
+      </g>
+      <g class="ctx" data-part="magesekk">
+        <path d="M244 104 C282 92 318 108 312 142 C306 170 270 176 250 162 C236 152 256 136 244 104 Z" fill="var(--stomach)"/>
+        <text class="lbl-in" x="282" y="140" text-anchor="middle">Magesekk</text>
+      </g>
+
+      <!-- tynntarm -->
+      <g class="ctx" data-part="tynntarm" style="cursor:pointer">
+        <path d="M172 244 C198 232 236 232 262 246 C274 258 258 268 240 266 C214 262 188 262 172 272 C160 284 176 294 196 292 C222 288 248 286 264 298 C274 310 256 320 238 316 C212 312 188 314 174 326 C166 336 176 346 190 344"
+              fill="none" stroke="var(--small-stroke)" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M172 244 C198 232 236 232 262 246 C274 258 258 268 240 266 C214 262 188 262 172 272 C160 284 176 294 196 292 C222 288 248 286 264 298 C274 310 256 320 238 316 C212 312 188 314 174 326 C166 336 176 346 190 344"
+              fill="none" stroke="var(--small)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M190 344 C170 352 156 362 142 362" fill="none" stroke="var(--small-stroke)" stroke-width="12" stroke-linecap="round"/>
+        <path d="M190 344 C170 352 156 362 142 362" fill="none" stroke="var(--small)" stroke-width="8" stroke-linecap="round"/>
+        <text class="lbl-in" x="218" y="284" text-anchor="middle">Tynntarm</text>
+      </g>
+
+      <!-- tykktarm -->
+      <g id="colon">
+        <path class="seg" data-part="vedheng" d="M124 392 C112 408 114 424 124 430" stroke="var(--c-caecum)" style="stroke-width:7"/>
+        <path class="seg" data-part="caecum"   d="M130 388 L130 345" stroke="var(--c-caecum)"/>
+        <path class="seg" data-part="asc"      d="M130 345 L130 192" stroke="var(--c-asc)"/>
+        <path class="seg" data-part="trans"    d="M130 192 C150 165 175 205 210 208 C245 211 270 180 292 170" stroke="var(--c-trans)"/>
+        <path class="seg" data-part="desc"     d="M292 170 C298 176 296 186 294 196 L292 330" stroke="var(--c-desc)"/>
+        <path class="seg" data-part="sig"      d="M292 330 C292 380 260 362 240 380 C222 398 250 410 215 418" stroke="var(--c-sig)"/>
+        <path class="seg" data-part="rect"     d="M215 418 L215 462" stroke="var(--c-rect)"/>
+        <!-- haustra-lommer -->
+        <path class="haustra" d="M130 380 L130 192 C150 165 175 205 210 208 C245 211 270 180 292 170 C298 176 296 186 294 196 L292 330 C292 380 260 362 240 380"/>
+        <circle class="seg" data-part="anus" cx="215" cy="474" r="6" fill="var(--c-anus)" stroke="var(--c-anus)" style="stroke-width:4"/>
+        <circle class="seg" data-part="klaff" cx="140" cy="362" r="5" fill="#fff" stroke="var(--ink)" style="stroke-width:2"/>
+      </g>
+
+      <!-- stien maten følger -->
+      <path id="route" d="M130 388 L130 192 C150 165 175 205 210 208 C245 211 270 180 292 170 C298 176 296 186 294 196 L292 330 C292 380 260 362 240 380 C222 398 250 410 215 418 L215 474" fill="none" stroke="none"/>
+      <g id="bolus" style="display:none">
+        <circle r="9" id="bolusC" fill="#e8c46a" stroke="#6b4a2b" stroke-width="2"/>
+      </g>
+
+      <!-- etiketter -->
+      <g id="labels">
+        <line class="lead" x1="30" y1="226" x2="116" y2="260"/>
+        <text class="lbl" data-part="asc" x="-86" y="218">Oppstigende</text>
+        <text class="lbl" data-part="asc" x="-86" y="234">tykktarm</text>
+
+        <line class="lead" x1="44" y1="350" x2="134" y2="362"/>
+        <text class="lbl" data-part="klaff" x="-86" y="346">Klaff fra</text>
+        <text class="lbl" data-part="klaff" x="-86" y="362">tynntarmen</text>
+
+        <line class="lead" x1="30" y1="390" x2="116" y2="376"/>
+        <text class="lbl" data-part="caecum" x="-86" y="395">Blindtarm</text>
+
+        <line class="lead" x1="34" y1="436" x2="118" y2="426"/>
+        <text class="lbl" data-part="vedheng" x="-86" y="432">Blindtarms-</text>
+        <text class="lbl" data-part="vedheng" x="-86" y="448">vedhenget</text>
+
+        <text class="lbl" data-part="trans" x="210" y="232" text-anchor="middle">Tverrgående tykktarm</text>
+
+        <line class="lead" x1="306" y1="262" x2="364" y2="258"/>
+        <text class="lbl" data-part="desc" x="370" y="254">Nedstigende</text>
+        <text class="lbl" data-part="desc" x="370" y="270">tykktarm</text>
+
+        <line class="lead" x1="282" y1="372" x2="364" y2="372"/>
+        <text class="lbl" data-part="sig" x="370" y="368">S-formet</text>
+        <text class="lbl" data-part="sig" x="370" y="384">tykktarm</text>
+
+        <line class="lead" x1="230" y1="440" x2="364" y2="430"/>
+        <text class="lbl" data-part="rect" x="370" y="434">Endetarm</text>
+
+        <line class="lead" x1="224" y1="474" x2="364" y2="466"/>
+        <text class="lbl" data-part="anus" x="370" y="462">Endetarms-</text>
+        <text class="lbl" data-part="anus" x="370" y="478">åpningen</text>
+      </g>
+      <text x="-86" y="40" class="lbl-in" style="stroke:none">Kroppens høyre side</text>
+      <text x="486" y="40" class="lbl-in" text-anchor="end" style="stroke:none">Kroppens venstre side</text>
+    </svg>
+
+    <div class="info">
+      <div class="panel" id="panel" aria-live="polite">
+        <h3 id="pTitle">Tykktarmen</h3>
+        <div class="latin" id="pLatin">colon · ca. 1,5 meter lang</div>
+        <p id="pText" style="margin:0">Tykktarmen ligger som en ramme rundt tynntarmen i bukhulen. Klikk på en del av illustrasjonen, eller trykk «Neste steg» for å følge maten.</p>
+      </div>
+      <div class="meter">
+        <b>Vann i tarminnholdet (per døgn)</b>
+        <div class="bar"><div class="fill" id="water"></div></div>
+        <small id="waterTxt">Inn fra tynntarmen: ca. 1,5 liter</small>
+      </div>
+      <div>
+        <div style="font-size:.85rem;color:var(--ink-2);margin-bottom:6px">Delene:</div>
+        <div class="parts" id="partBtns"></div>
+      </div>
+    </div>
+  </figure>
+</div>
+</section>
+
+<!-- ================= HVOR ================= -->
+<section id="hvor">
+<div class="wrap grid2">
+  <div>
+    <h2>Hvor i kroppen finner vi tykktarmen?</h2>
+    <p>Tykktarmen ligger i <b>bukhulen</b>, under mellomgulvet. Den går som en <b>ramme</b> (eller et opp-ned «U») rundt den sammenkveilede tynntarmen.</p>
+    <p>Tykktarmen begynner <b>nede til høyre</b> i buken, der tynntarmen munner ut i blindtarmen. Derfra går den <b>opp langs høyre side</b> til under leveren, <b>på tvers</b> av buken under magesekken, <b>ned langs venstre side</b> og svinger inn mot midten i en S-form. Den ender i <b>endetarmen</b> og <b>endetarmsåpningen</b> nederst i bekkenet.</p>
+    <p style="color:var(--ink-2);font-size:.95rem">Tips: På illustrasjoner av kroppen sett forfra er kroppens høyre side på <i>din</i> venstre side, som når du ser på en person som står foran deg.</p>
+  </div>
+  <div>
+    <div class="facts">
+      <div class="fact"><b>ca. 1,5 m</b><span>lang</span></div>
+      <div class="fact"><b>ca. 6–7 cm</b><span>i diameter. Derfor heter den <i>tykk</i>tarm.</span></div>
+      <div class="fact"><b>ca. 2,5 cm</b><span>i diameter har tynntarmen til sammenligning</span></div>
+      <div class="fact"><b>1–2 døgn</b><span>er maten vanligvis i tykktarmen (varierer mye)</span></div>
+    </div>
+    <div class="card">
+      <h3>Naboene</h3>
+      <p style="margin:0"><b>Over:</b> lever, galleblære og magesekk.<br><b>Inni rammen:</b> tynntarmen.<br><b>Under:</b> urinblæren og (hos kvinner) livmoren, i bekkenet.<br><b>Bak:</b> nyrene.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ================= OPPBYGNING ================= -->
+<section id="oppbygning">
+<div class="wrap">
+  <h2>Hvordan er tykktarmen bygd opp?</h2>
+  <div class="grid2">
+    <div>
+      <h3>Delene i rekkefølge</h3>
+      <ol class="steps">
+        <li><b>Blindtarmen (caecum) med blindtarmsvedhenget</b>En vid pose nede til høyre. Mellom tynntarmen og blindtarmen sitter en <b>klaff</b> som hindrer at innholdet går tilbake. Vedhenget (appendix) er et tynt «blindspor» med mye lymfevev, altså en del av immunforsvaret.</li>
+        <li><b>Oppstigende tykktarm</b>Går opp langs høyre side.</li>
+        <li><b>Tverrgående tykktarm</b>Går på tvers under leveren og magesekken.</li>
+        <li><b>Nedstigende tykktarm</b>Går ned langs venstre side.</li>
+        <li><b>S-formet tykktarm (sigmoideum)</b>En S-formet slynge der avføringen lagres.</li>
+        <li><b>Endetarmen (rectum) og endetarmsåpningen (anus)</b>Endetarmen kan utvides. Åpningen har to lukkemuskler: en indre som styres automatisk, og en ytre som vi styrer selv.</li>
+      </ol>
+      <h3 style="margin-top:12px">Særtrekk du kan se utenpå</h3>
+      <ul>
+        <li><b>Tre muskelbånd</b> (taenia coli) går langs hele tarmen. De er kortere enn tarmen selv og trekker den sammen.</li>
+        <li>Derfor dannes <b>lommer</b> (haustra), og tarmen ser ut som en rekke med «puter».</li>
+        <li>Små <b>fettvedheng</b> henger på utsiden.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Tverrsnitt av tarmveggen</h3>
+      <svg class="xs" viewBox="0 0 520 320" role="img" aria-label="Tverrsnitt av tykktarmens vegg med fire lag">
+        <g transform="translate(160 160)">
+          <circle r="140" fill="var(--serosa)"/>
+          <circle r="134" fill="var(--long)"/>
+          <circle r="124" fill="var(--circ)"/>
+          <circle r="100" fill="var(--sub)"/>
+          <circle r="86" fill="var(--muc)"/>
+          <g id="crypts"></g>
+          <circle r="58" fill="var(--lumen)"/>
+          <g id="bact"></g>
+          <!-- taenia -->
+          <g fill="var(--long)" stroke="rgba(0,0,0,.15)">
+            <ellipse cx="0" cy="-136" rx="20" ry="8"/>
+            <ellipse cx="118" cy="68" rx="20" ry="8" transform="rotate(120 118 68)"/>
+            <ellipse cx="-118" cy="68" rx="20" ry="8" transform="rotate(-120 -118 68)"/>
+          </g>
+          <!-- blodårer i submukosa -->
+          <g fill="#b0283a">
+            <circle cx="0" cy="93" r="4"/><circle cx="66" cy="-66" r="4"/><circle cx="-80" cy="-46" r="4"/><circle cx="-60" cy="70" r="3.5"/><circle cx="90" cy="22" r="3.5"/>
+          </g>
+        </g>
+        <g class="xs-lead" fill="none">
+          <line x1="300" y1="160" x2="330" y2="40"/>
+          <line x1="280" y1="110" x2="330" y2="88"/>
+          <line x1="270" y1="150" x2="330" y2="136"/>
+          <line x1="250" y1="175" x2="330" y2="184"/>
+          <line x1="235" y1="195" x2="330" y2="232"/>
+          <line x1="185" y1="185" x2="330" y2="280"/>
+        </g>
+        <text class="xs-lbl" x="336" y="44">Ytterhinne (serosa)</text>
+        <text class="xs-lbl" x="336" y="92">Lengdemuskel + 3 bånd</text>
+        <text class="xs-lbl" x="336" y="140">Ringmuskel</text>
+        <text class="xs-lbl" x="336" y="188">Bindevev med blodårer</text>
+        <text class="xs-lbl" x="336" y="236">Slimhinne med krypter</text>
+        <text class="xs-lbl" x="336" y="284">Hulrom med bakterier</text>
+      </svg>
+      <ul class="layer-list">
+        <li><span class="sw" style="background:var(--muc)"></span><b>Slimhinnen</b> er glatt og har <b>ingen tarmtotter</b>. Den har dype groper (krypter) med mange <b>begerceller</b> som lager slim, og celler som tar opp vann og salter.</li>
+        <li><span class="sw" style="background:var(--sub)"></span><b>Bindevevslaget</b> har blodårer, lymfeårer og nerver.</li>
+        <li><span class="sw" style="background:var(--circ)"></span><b>Muskellaget</b>: en indre <b>ringmuskel</b> og en ytre <b>lengdemuskel</b>, som er samlet i tre bånd.</li>
+        <li><span class="sw" style="background:var(--serosa)"></span><b>Ytterhinnen</b> er en glatt hinne som gjør at tarmen kan gli mot de andre organene.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ================= MATEN ================= -->
+<section id="maten">
+<div class="wrap">
+  <h2>Hva skjer med maten i tykktarmen?</h2>
+  <p class="lede" style="font-size:1.05rem">Når maten kommer hit, er nesten alle næringsstoffene allerede tatt opp i tynntarmen. Det som kommer inn er en tyntflytende grøt av <b>vann, salter, kostfiber</b>, rester av ufordøyd mat, døde celler og galle.</p>
+  <div class="grid2">
+    <div>
+      <ol class="steps">
+        <li><b>Vann og salter tas opp</b>Ca. 1,5 liter tarminnhold kommer inn hver dag. Tarmveggen tar opp natrium (salt), og vannet følger etter. Bare ca. 0,1–0,2 liter vann går ut med avføringen.</li>
+        <li><b>Bakteriene gjør jobben vi ikke klarer selv</b>Tykktarmen har rundt 38 billioner bakterier av flere hundre arter. De gjærer <b>kostfiber</b> og lager korte fettsyrer, som er energi til tarmcellene, og <b>gass</b>. De lager også <b>vitamin K</b> og noen B-vitaminer.</li>
+        <li><b>Innholdet eltes og flyttes sakte</b>Lommene (haustra) trekker seg sammen og blander innholdet. Noen få ganger om dagen, gjerne etter et måltid, skyver kraftige <b>massebevegelser</b> innholdet langt videre.</li>
+        <li><b>Avføringen lagres og tømmes</b>Avføringen samles i den S-formede delen og i endetarmen. Når endetarmen strekkes ut, sender nerver beskjed til hjernen om at vi må på do. Vi slipper avføringen ut ved å slappe av den ytre lukkemuskelen.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>Hva består avføring av?</h3>
+      <p>Omtrent <b>75 % vann</b>. Resten er bakterier (en stor del!), ufordøyd fiber, døde celler fra tarmveggen, slim, fett og fargestoff fra galle (som gir den brune fargen).</p>
+      <h3>Ingen fordøyelsesenzymer</h3>
+      <p style="margin:0">Tykktarmen lager <b>ikke</b> egne fordøyelsesenzymer. Nedbrytningen her gjøres av <b>bakteriene</b>. Derfor er kostfiber viktig: den er mat for bakteriene og gir avføringen volum, slik at den går lettere gjennom tarmen.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ================= BYGNING OG FUNKSJON ================= -->
+<section id="funksjon">
+<div class="wrap">
+  <h2>Hvordan henger oppbygningen sammen med funksjonen?</h2>
+  <p>Hver del av oppbygningen passer til en oppgave:</p>
+  <div class="pairs">
+    <div class="pair"><div class="b">Stor diameter og lommer (haustra)</div><div class="arrow">→</div><div>Gir plass til å <b>lagre</b> innholdet lenge. Det gir tid til å ta opp vann og lar bakteriene bryte ned fiber.</div></div>
+    <div class="pair"><div class="b">Ingen tarmtotter, glatt slimhinne</div><div class="arrow">→</div><div>Det er nesten ingen næringsstoffer igjen å ta opp, så tarmen trenger ikke en stor overflate. Jobben er å ta opp <b>vann og salter</b>.</div></div>
+    <div class="pair"><div class="b">Mange begerceller som lager slim</div><div class="arrow">→</div><div>Innholdet blir fastere jo mindre vann det har. Slimet gjør at det <b>glir</b>, og beskytter tarmveggen mot slitasje og bakterier.</div></div>
+    <div class="pair"><div class="b">Ringmuskel og lengdemuskel i tre bånd</div><div class="arrow">→</div><div>Ringmuskelen <b>elter og blander</b> (lommene trekker seg sammen). Massebevegelser <b>skyver</b> avføringen videre.</div></div>
+    <div class="pair"><div class="b">Klaffen mellom tynntarm og tykktarm</div><div class="arrow">→</div><div>Bakteriene skal være i tykktarmen. Klaffen <b>hindrer at innholdet går tilbake</b> til tynntarmen.</div></div>
+    <div class="pair"><div class="b">God blodforsyning i tarmveggen</div><div class="arrow">→</div><div>Vann, salter, vitaminer og fettsyrer fra bakteriene <b>fraktes bort</b> med blodet.</div></div>
+    <div class="pair"><div class="b">Endetarm som kan utvides, og to lukkemuskler</div><div class="arrow">→</div><div>Vi kan <b>lagre</b> avføringen og <b>selv bestemme</b> når vi går på do.</div></div>
+    <div class="pair"><div class="b">Lymfevev i blindtarmsvedhenget og tarmveggen</div><div class="arrow">→</div><div>Det er svært mange bakterier her. Immunforsvaret <b>passer på</b> at farlige bakterier ikke kommer inn i kroppen.</div></div>
+  </div>
+
+  <h3 style="margin-top:32px">Tynntarm og tykktarm side om side</h3>
+  <div class="tablewrap">
+  <table>
+    <tr><th></th><th>Tynntarm</th><th>Tykktarm</th></tr>
+    <tr><td>Lengde</td><td>ca. 5–6 m</td><td>ca. 1,5 m</td></tr>
+    <tr><td>Diameter</td><td>ca. 2,5 cm</td><td>ca. 6–7 cm</td></tr>
+    <tr><td>Slimhinne</td><td>Folder og tarmtotter, som gir stor overflate</td><td>Glatt, med krypter og mange begerceller</td></tr>
+    <tr><td>Hovedjobb</td><td>Fordøye og ta opp næringsstoffer</td><td>Ta opp vann og salter og danne og lagre avføring</td></tr>
+    <tr><td>Hvem bryter ned?</td><td>Enzymer fra bukspyttkjertelen og tarmveggen</td><td>Bakterier</td></tr>
+    <tr><td>Tid</td><td>noen timer</td><td>ofte 1–2 døgn</td></tr>
+  </table>
+  </div>
+</div>
+</section>
+
+<!-- ================= SPØRSMÅL ================= -->
+<section id="sporsmal">
+<div class="wrap">
+  <h2>Spørsmål til klassen</h2>
+  <details><summary>Hvorfor heter det «tykktarm» når den er mye kortere enn tynntarmen?</summary><p>Navnet handler om tykkelsen (diameteren), ikke lengden. Tykktarmen er ca. 6–7 cm bred, mens tynntarmen er ca. 2,5 cm.</p></details>
+  <details><summary>Hvorfor trenger ikke tykktarmen tarmtotter?</summary><p>Næringsstoffene er allerede tatt opp i tynntarmen. Tykktarmen tar for det meste opp vann og salter, og det trenger ikke en så stor overflate.</p></details>
+  <details><summary>Hva skjer hvis innholdet går for fort gjennom tykktarmen?</summary><p>Da rekker ikke tarmen å ta opp nok vann, og avføringen blir tyntflytende (diaré). Går det for sakte, tas det opp for mye vann, og vi får forstoppelse.</p></details>
+  <details><summary>Hvorfor er kostfiber bra for tarmen?</summary><p>Fiber er mat for tarmbakteriene, som lager stoffer tarmcellene bruker som energi. Fiber gir også avføringen volum, slik at den går lettere gjennom tarmen.</p></details>
+</div>
+</section>
+
+<footer>
+<div class="wrap">
+  Tallene er omtrentlige og varierer fra person til person. Les mer i Store medisinske leksikon: <a href="https://sml.snl.no/tykktarm">sml.snl.no/tykktarm</a>.
+</div>
+</footer>
+
+<script>
+(function(){
+  // ---------- tema ----------
+  const root=document.documentElement;
+  try{const t=localStorage.getItem('theme'); if(t) root.dataset.theme=t;}catch(e){}
+  document.getElementById('themeBtn').onclick=()=>{
+    const dark = root.dataset.theme ? root.dataset.theme==='dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme = dark ? 'light' : 'dark';
+    try{localStorage.setItem('theme',root.dataset.theme);}catch(e){}
+  };
+
+  // ---------- data ----------
+  const PARTS={
+    caecum:{t:'Blindtarmen',l:'caecum',c:'--c-caecum',x:'Tykktarmens første del: en vid pose nede til høyre i buken. Her tømmer tynntarmen innholdet sitt inn.'},
+    vedheng:{t:'Blindtarmsvedhenget',l:'appendix · ca. 8–10 cm',c:'--c-caecum',x:'Et tynt rør som er lukket i enden. Det har mye lymfevev og er en del av immunforsvaret. Det er dette som blir betent ved «blindtarmbetennelse».'},
+    klaff:{t:'Klaffen fra tynntarmen',l:'ileocøkalklaffen',c:'--ink',x:'Slipper tarminnhold inn i tykktarmen, men hindrer at innhold og bakterier går tilbake til tynntarmen.'},
+    asc:{t:'Oppstigende tykktarm',l:'colon ascendens',c:'--c-asc',x:'Går oppover langs høyre side av buken, opp til under leveren. Innholdet er fortsatt tyntflytende.'},
+    trans:{t:'Tverrgående tykktarm',l:'colon transversum',c:'--c-trans',x:'Går på tvers av buken, under leveren og magesekken. Den kan bevege seg og henger ofte litt ned på midten.'},
+    desc:{t:'Nedstigende tykktarm',l:'colon descendens',c:'--c-desc',x:'Går nedover langs venstre side. Innholdet har mistet mye vann og blir fastere.'},
+    sig:{t:'S-formet tykktarm',l:'colon sigmoideum',c:'--c-sig',x:'En S-formet slynge nederst til venstre. Her lagres avføringen til den skyves videre til endetarmen.'},
+    rect:{t:'Endetarmen',l:'rectum · ca. 12–15 cm',c:'--c-rect',x:'Kan utvides. Når den fylles opp, sender nerver signal til hjernen om at vi må på do.'},
+    anus:{t:'Endetarmsåpningen',l:'anus',c:'--c-anus',x:'Har to lukkemuskler: en indre som styres automatisk, og en ytre som vi kan styre med viljen.'},
+    tynntarm:{t:'Tynntarmen',l:'ikke en del av tykktarmen',c:'--small-stroke',x:'Her fordøyes maten ferdig og næringsstoffene tas opp. Restene sendes videre til tykktarmen.'},
+    lever:{t:'Leveren',l:'nabo-organ',c:'--liver',x:'Ligger øverst til høyre, rett over der den oppstigende tykktarmen svinger over til den tverrgående.'},
+    magesekk:{t:'Magesekken',l:'nabo-organ',c:'--stomach',x:'Ligger øverst til venstre, rett over den tverrgående tykktarmen.'}
+  };
+  const ORDER=['caecum','vedheng','klaff','asc','trans','desc','sig','rect','anus','tynntarm'];
+
+  const svg=document.getElementById('bodySvg');
+  const pT=document.getElementById('pTitle'),pL=document.getElementById('pLatin'),pX=document.getElementById('pText');
+  const partBtns=document.getElementById('partBtns');
+  ORDER.forEach(k=>{
+    const b=document.createElement('button'); b.dataset.part=k;
+    b.innerHTML='<i style="background:var('+PARTS[k].c+')"></i>'+PARTS[k].t;
+    partBtns.appendChild(b);
+  });
+
+  function highlight(k){
+    svg.classList.toggle('hl-on',!!k);
+    svg.querySelectorAll('[data-part]').forEach(el=>{
+      const on=el.dataset.part===k;
+      el.classList.toggle('active',on);
+      if(on && el.classList.contains('lbl')) el.classList.add('revealed');
+    });
+    // naboorgan/tynntarm-grupper
+    svg.querySelectorAll('.ctx').forEach(g=>g.classList.toggle('active',g.dataset.part===k));
+  }
+  function show(k,extra){
+    const p=PARTS[k]; highlight(k);
+    pT.textContent=p.t; pL.textContent=p.l; pX.textContent=extra||p.x;
+  }
+  svg.addEventListener('click',e=>{
+    const el=e.target.closest('[data-part]'); if(!el) return;
+    stopPlay(); show(el.dataset.part);
+  });
+  partBtns.addEventListener('click',e=>{const b=e.target.closest('button'); if(b){stopPlay(); show(b.dataset.part);}});
+
+  // ---------- quiz ----------
+  const quizBtn=document.getElementById('quizBtn');
+  quizBtn.onclick=()=>{
+    const on=!svg.classList.contains('quiz');
+    svg.classList.toggle('quiz',on); quizBtn.setAttribute('aria-pressed',on);
+    quizBtn.textContent=on?'Quiz: vis navn':'Quiz: skjul navn';
+    svg.querySelectorAll('.lbl').forEach(l=>l.classList.remove('revealed'));
+    partBtns.style.visibility=on?'hidden':'';
+    if(on){highlight(null);pT.textContent='Quiz';pL.textContent='';pX.textContent='Pek på en del. Hva heter den? Klikk på den eller på et tomt navnefelt for å vise svaret.';}
+  };
+
+  // ---------- fullskjerm ----------
+  const fig=document.getElementById('figur');
+  document.getElementById('fsBtn').onclick=()=>{
+    if(document.fullscreenElement) document.exitFullscreen();
+    else if(fig.requestFullscreen) fig.requestFullscreen();
+  };
+
+  // ---------- følg maten ----------
+  const route=document.getElementById('route');
+  const total=route.getTotalLength();
+  const JOURNEY=[ // seg, vann ved slutten av delen (L), tekst
+    ['caecum',1.5,'Ca. 1,5 liter tyntflytende tarminnhold kommer inn gjennom klaffen hver dag. Næringsstoffene er stort sett tatt opp. Det som er igjen er vann, salter, fiber og rester.'],
+    ['asc',1.1,'Tarmveggen tar opp salter (natrium), og vannet følger etter. Bakteriene begynner å bryte ned fiber.'],
+    ['trans',0.6,'Bakteriene gjærer fiber og lager korte fettsyrer, gass og vitamin K. Lommene (haustra) elter innholdet langsomt.'],
+    ['desc',0.3,'Innholdet er blitt fastere. Slim fra begercellene gjør at det glir lett.'],
+    ['sig',0.18,'Avføringen lagres. Noen få ganger om dagen, gjerne etter et måltid, skyver kraftige massebevegelser den videre.'],
+    ['rect',0.12,'Endetarmen strekkes ut, og nerver sender beskjed til hjernen om at vi må på do.'],
+    ['anus',0.1,'Ute! Avføringen er ca. 75 % vann. Resten er bakterier, fiber, døde celler og slim. Hele turen tar ofte 1–2 døgn.']
+  ];
+  // finn hvor langt langs ruten hver del slutter
+  const segLen=k=>{const el=svg.querySelector('path.seg[data-part="'+k+'"]');return el?el.getTotalLength():0;};
+  let acc=0; const ends=JOURNEY.map(([k])=>{acc+= (k==='anus')?12:segLen(k); return acc;});
+  const scale=total/acc; for(let i=0;i<ends.length;i++) ends[i]*=scale;
+
+  const bolus=document.getElementById('bolus'),bolusC=document.getElementById('bolusC');
+  const water=document.getElementById('water'),waterTxt=document.getElementById('waterTxt');
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  const mix=(c1,c2,t)=>'rgb('+[0,1,2].map(i=>Math.round(lerp(c1[i],c2[i],t))).join(',')+')';
+  let pos=0, stage=-1, raf=null;
+
+  function waterAt(d){
+    let i=ends.findIndex(e=>d<=e); if(i<0)i=ends.length-1;
+    const start=i?ends[i-1]:0, w0=i?JOURNEY[i-1][1]:1.5, w1=JOURNEY[i][1];
+    return lerp(w0,w1,(d-start)/Math.max(1,ends[i]-start));
+  }
+  function draw(d){
+    const p=route.getPointAtLength(Math.min(d,total));
+    bolus.style.display=''; bolus.setAttribute('transform','translate('+p.x+' '+p.y+')');
+    const t=d/total;
+    bolusC.setAttribute('r',lerp(10,7,t).toFixed(1));
+    bolusC.setAttribute('fill',mix([232,196,106],[110,72,40],t));
+    const w=waterAt(d);
+    water.style.width=(w/1.5*100)+'%';
+    waterTxt.textContent='Igjen av vannet: ca. '+w.toFixed(1).replace('.',',')+' liter av 1,5 liter';
+  }
+  function setStage(i){
+    stage=i; const [k,,txt]=JOURNEY[i]; show(k,txt);
+    pL.textContent='Steg '+(i+1)+' av '+JOURNEY.length+' · '+PARTS[k].l;
+  }
+  function animateTo(target,ms,done){
+    cancelAnimationFrame(raf);
+    const from=pos,t0=performance.now();
+    const tick=now=>{
+      const t=Math.min(1,(now-t0)/ms); const e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+      pos=lerp(from,target,e); draw(pos);
+      const cur=ends.findIndex(x=>pos<=x+0.5);
+      if(cur>=0 && cur!==stage) setStage(cur);
+      if(t<1) raf=requestAnimationFrame(tick); else {raf=null; done&&done();}
+    };
+    raf=requestAnimationFrame(tick);
+  }
+  function stopPlay(){ if(raf){cancelAnimationFrame(raf);raf=null;} }
+  function next(){
+    const i=Math.min(stage+1,JOURNEY.length-1);
+    if(stage>=JOURNEY.length-1){reset();return;}
+    if(svg.classList.contains('quiz')) quizBtn.click();
+    animateTo(ends[i],1800);
+  }
+  function reset(){
+    stopPlay(); pos=0; stage=-1; bolus.style.display='none'; highlight(null);
+    water.style.width='100%'; waterTxt.textContent='Inn fra tynntarmen: ca. 1,5 liter';
+    pT.textContent='Tykktarmen'; pL.textContent='colon · ca. 1,5 meter lang';
+    pX.textContent='Tykktarmen ligger som en ramme rundt tynntarmen i bukhulen. Klikk på en del av illustrasjonen, eller trykk «Neste steg» for å følge maten.';
+  }
+  document.getElementById('stepBtn').onclick=next;
+  document.getElementById('resetBtn').onclick=reset;
+  document.getElementById('playBtn').onclick=()=>{
+    if(svg.classList.contains('quiz')) quizBtn.click();
+    if(stage>=JOURNEY.length-1) reset();
+    animateTo(total,14000*(1-pos/total)+400);
+  };
+  // piltaster for presentasjon
+  document.addEventListener('keydown',e=>{
+    if(e.target.closest('input,textarea')) return;
+    if(e.key==='ArrowRight'&&document.fullscreenElement){e.preventDefault();next();}
+  });
+
+  // ---------- tverrsnitt: krypter og bakterier ----------
+  const NS='http://www.w3.org/2000/svg';
+  const cr=document.getElementById('crypts');
+  for(let i=0;i<36;i++){
+    const a=i/36*Math.PI*2, l=document.createElementNS(NS,'line');
+    l.setAttribute('x1',Math.cos(a)*60);l.setAttribute('y1',Math.sin(a)*60);
+    l.setAttribute('x2',Math.cos(a)*80);l.setAttribute('y2',Math.sin(a)*80);
+    l.setAttribute('stroke','rgba(120,30,50,.45)');l.setAttribute('stroke-width','3');l.setAttribute('stroke-linecap','round');
+    cr.appendChild(l);
+  }
+  const ba=document.getElementById('bact');
+  let s=7; const rnd=()=>{s=(s*9301+49297)%233280;return s/233280;};
+  for(let i=0;i<60;i++){
+    const a=rnd()*Math.PI*2, r=Math.sqrt(rnd())*50, e=document.createElementNS(NS,'ellipse');
+    e.setAttribute('cx',(Math.cos(a)*r).toFixed(1));e.setAttribute('cy',(Math.sin(a)*r).toFixed(1));
+    e.setAttribute('rx',3.2);e.setAttribute('ry',1.6);
+    e.setAttribute('transform','rotate('+Math.round(rnd()*180)+' '+(Math.cos(a)*r).toFixed(1)+' '+(Math.sin(a)*r).toFixed(1)+')');
+    e.setAttribute('fill',['#6a9a4a','#8a6bb0','#c08a3a'][i%3]);
+    ba.appendChild(e);
+  }
+})();
+</script>
+</body>
+</html>
